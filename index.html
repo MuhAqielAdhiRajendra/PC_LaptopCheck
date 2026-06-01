@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CekPC - Laptop Hardware Diagnostic Tool</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i data-lucide="cpu" class="glow-icon"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Cek<span>PC</span></h1>
+                    <p>Laptop Diagnostic</p>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-target="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-btn" data-target="keyboard">
+                    <i data-lucide="keyboard"></i>
+                    <span>Keyboard Test</span>
+                </button>
+                <button class="nav-btn" data-target="screen">
+                    <i data-lucide="monitor"></i>
+                    <span>Screen Test</span>
+                </button>
+                <button class="nav-btn" data-target="audio-mic">
+                    <i data-lucide="volume-2"></i>
+                    <span>Audio & Mic</span>
+                </button>
+                <button class="nav-btn" data-target="camera">
+                    <i data-lucide="camera"></i>
+                    <span>Webcam Test</span>
+                </button>
+                <button class="nav-btn" data-target="performance">
+                    <i data-lucide="activity"></i>
+                    <span>Performance</span>
+                </button>
+                <button class="nav-btn" data-target="checklist">
+                    <i data-lucide="check-square"></i>
+                    <span>Storage & Ports</span>
+                </button>
+                <button class="nav-btn" data-target="report">
+                    <i data-lucide="file-text"></i>
+                    <span>Laporan Akhir</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p>v1.0.0 &copy; 2026 CekPC</p>
+                <button id="reset-all-btn" class="btn btn-outline-danger btn-sm">
+                    <i data-lucide="refresh-cw"></i>
+                    Reset Semua Test
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Mobile Bar -->
+            <header class="mobile-header">
+                <div class="logo-text">
+                    <h1>Cek<span>PC</span></h1>
+                </div>
+                <button id="menu-toggle" class="menu-toggle-btn">
+                    <i data-lucide="menu"></i>
+                </button>
+            </header>
+
+            <!-- Dashboard Page -->
+            <section id="dashboard" class="page-section active-page">
+                <div class="section-header">
+                    <h2>Dashboard Utama</h2>
+                    <p>Selamat datang! Mari periksa kelayakan laptop bekas Anda sebelum bertransaksi.</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Progress Card -->
+                    <div class="card card-glow progress-card">
+                        <div class="progress-info">
+                            <h3>Progress Pengujian</h3>
+                            <span id="progress-text">0% Selesai</span>
+                        </div>
+                        <div class="progress-bar-container">
+                            <div id="main-progress-bar" class="progress-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-stats">
+                            <span id="completed-tests-count">0 dari 8 Modul Diuji</span>
+                        </div>
+                    </div>
+
+                    <!-- System Info Card -->
+                    <div class="card sys-info-card">
+                        <div class="card-header">
+                            <i data-lucide="info"></i>
+                            <h3>Informasi Sistem Dasar</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="info-item">
+                                <span class="info-label">Sistem Operasi</span>
+                                <span id="sys-os" class="info-value">Mendeteksi...</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Browser</span>
+                                <span id="sys-browser" class="info-value">Mendeteksi...</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Resolusi Layar</span>
+                                <span id="sys-resolution" class="info-value">Mendeteksi...</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Status Jaringan</span>
+                                <span id="sys-network" class="info-value">Mendeteksi...</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">User Agent</span>
+                                <span id="sys-ua" class="info-value font-mono">Mendeteksi...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Battery Card -->
+                    <div class="card battery-card">
+                        <div class="card-header">
+                            <i data-lucide="battery-charging"></i>
+                            <h3>Status Baterai (Browser API)</h3>
+                        </div>
+                        <div class="card-body battery-body">
+                            <div class="battery-visual">
+                                <div class="battery-icon-outline">
+                                    <div id="battery-level-fill" class="battery-fill" style="width: 0%"></div>
+                                    <div class="battery-bolt"><i data-lucide="zap" id="battery-charging-icon" class="hidden"></i></div>
+                                </div>
+                                <span id="battery-percentage" class="battery-percentage">--%</span>
+                            </div>
+                            <div class="battery-details">
+                                <div class="detail-item">
+                                    <span>Status:</span>
+                                    <strong id="battery-status">Mendeteksi...</strong>
+                                </div>
+                                <div class="detail-item">
+                                    <span>Estimasi Waktu:</span>
+                                    <strong id="battery-time">Mendeteksi...</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer-tip">
+                            <i data-lucide="alert-circle"></i>
+                            <span>Buka menu "Performance" untuk panduan Laporan Kesehatan Baterai (Wear Level) Windows/Mac.</span>
+                        </div>
+                    </div>
+
+                    <!-- Modules Status Card -->
+                    <div class="card modules-status-card">
+                        <div class="card-header">
+                            <i data-lucide="check-circle-2"></i>
+                            <h3>Status Uji Hardware</h3>
+                        </div>
+                        <div class="card-body grid-2col">
+                            <div class="status-indicator" data-mod="keyboard">
+                                <span class="indicator-dot"></span>
+                                <span>Keyboard Test</span>
+                                <span class="status-label">Belum Diuji</span>
+                            </div>
+                            <div class="status-indicator" data-mod="screen">
+                                <span class="indicator-dot"></span>
+                                <span>Screen Test</span>
+                                <span class="status-label">Belum Diuji</span>
+                            </div>
+                            <div class="status-indicator" data-mod="audio">
+                                <span class="indicator-dot"></span>
+                                <span>Audio Test</span>
+                                <span class="status-label">Belum Diuji</span>
+                            </div>
+                            <div class="status-indicator" data-mod="mic">
+                                <span class="indicator-dot"></span>
+                                <span>Microphone Test</span>
+                                <span class="status-label">Belum Diuji</span>
+                            </div>
+                            <div class="status-indicator" data-mod="camera">
+                                <span class="indicator-dot"></span>
+                                <span>Webcam Test</span>
+                                <span class="status-label">Belum Diuji</span>
+                            </div>
+                            <div class="status-indicator" data-mod="performance">
+                                <span class="indicator-dot"></span>
+                                <span>Stress Test & GPU</span>
+                                <span class="status-label">Belum Diuji</span>
+                            </div>
+                            <div class="status-indicator" data-mod="checklist">
+                                <span class="indicator-dot"></span>
+                                <span>Fisik & Ports</span>
+                                <span class="status-label">Belum Diuji</span>
+                            </div>
+                            <div class="status-indicator" data-mod="report">
+                                <span class="indicator-dot"></span>
+                                <span>Laporan Hasil</span>
+                                <span class="status-label">Belum Ready</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-start-box card">
+                    <h3>Panduan Cepat Pengujian Laptop Bekas</h3>
+                    <ol>
+                        <li>Lakukan <strong>Keyboard Test</strong> untuk mengecek tombol macet atau double-click.</li>
+                        <li>Gunakan <strong>Screen Test</strong> untuk mendeteksi dead pixel atau screen bleeding di layar.</li>
+                        <li>Uji <strong>Audio & Mic</strong> serta <strong>Webcam</strong> untuk keperluan video meeting/gaming.</li>
+                        <li>Gunakan <strong>Performance Stress Test</strong> untuk memacu CPU/GPU guna mendeteksi crash atau overheat.</li>
+                        <li>Centang manual list pada menu <strong>Fisik & Ports</strong> saat Anda mencolokkan USB/Charger.</li>
+                        <li>Cetak laporan di <strong>Laporan Akhir</strong> sebagai bukti kelayakan laptop.</li>
+                    </ol>
+                </div>
+            </section>
+
+            <!-- Keyboard Tester Page -->
+            <section id="keyboard" class="page-section">
+                <div class="section-header">
+                    <h2>Pengujian Keyboard</h2>
+                    <p>Tekan tombol pada keyboard fisik Anda. Tombol virtual akan berubah warna menjadi <span class="text-primary">biru (sedang ditekan)</span> dan tetap menyala <span class="text-success">hijau (normal/berfungsi)</span> setelah dilepas.</p>
+                </div>
+
+                <div class="keyboard-tester-container card">
+                    <div class="keyboard-controls">
+                        <div class="current-key-display">
+                            <span>Tombol Terakhir: </span>
+                            <strong id="last-key-pressed">-</strong>
+                            <span class="key-code-sub" id="last-key-code">Code: -</span>
+                        </div>
+                        <div class="kb-btns">
+                            <button id="reset-keyboard-btn" class="btn btn-outline">
+                                <i data-lucide="rotate-ccw"></i> Reset Layout
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Keyboard Grid layout -->
+                    <div class="keyboard-layout">
+                        <!-- ROW 1 -->
+                        <div class="keyboard-row">
+                            <div class="key key-esc" data-code="Escape">Esc</div>
+                            <div class="key" data-code="F1">F1</div>
+                            <div class="key" data-code="F2">F2</div>
+                            <div class="key" data-code="F3">F3</div>
+                            <div class="key" data-code="F4">F4</div>
+                            <div class="key" data-code="F5">F5</div>
+                            <div class="key" data-code="F6">F6</div>
+                            <div class="key" data-code="F7">F7</div>
+                            <div class="key" data-code="F8">F8</div>
+                            <div class="key" data-code="F9">F9</div>
+                            <div class="key" data-code="F10">F10</div>
+                            <div class="key" data-code="F11">F11</div>
+                            <div class="key" data-code="F12">F12</div>
+                            <div class="key" data-code="PrintScreen">PrtSc</div>
+                            <div class="key" data-code="Delete">Del</div>
+                            <div class="key key-power" data-code="Power">⚡</div>
+                        </div>
+                        <!-- ROW 2 -->
+                        <div class="keyboard-row">
+                            <div class="key" data-code="Backquote">~ `</div>
+                            <div class="key" data-code="Digit1">1</div>
+                            <div class="key" data-code="Digit2">2</div>
+                            <div class="key" data-code="Digit3">3</div>
+                            <div class="key" data-code="Digit4">4</div>
+                            <div class="key" data-code="Digit5">5</div>
+                            <div class="key" data-code="Digit6">6</div>
+                            <div class="key" data-code="Digit7">7</div>
+                            <div class="key" data-code="Digit8">8</div>
+                            <div class="key" data-code="Digit9">9</div>
+                            <div class="key" data-code="Digit0">0</div>
+                            <div class="key" data-code="Minus">-</div>
+                            <div class="key" data-code="Equal">=</div>
+                            <div class="key key-backspace" data-code="Backspace">Backspace</div>
+                        </div>
+                        <!-- ROW 3 -->
+                        <div class="keyboard-row">
+                            <div class="key key-tab" data-code="Tab">Tab</div>
+                            <div class="key" data-code="KeyQ">Q</div>
+                            <div class="key" data-code="KeyW">W</div>
+                            <div class="key" data-code="KeyE">E</div>
+                            <div class="key" data-code="KeyR">R</div>
+                            <div class="key" data-code="KeyT">T</div>
+                            <div class="key" data-code="KeyY">Y</div>
+                            <div class="key" data-code="KeyU">U</div>
+                            <div class="key" data-code="KeyI">I</div>
+                            <div class="key" data-code="KeyO">O</div>
+                            <div class="key" data-code="KeyP">P</div>
+                            <div class="key" data-code="BracketLeft">[ {</div>
+                            <div class="key" data-code="BracketRight">] }</div>
+                            <div class="key key-backslash" data-code="Backslash">\ |</div>
+                        </div>
+                        <!-- ROW 4 -->
+                        <div class="keyboard-row">
+                            <div class="key key-caps" data-code="CapsLock">Caps Lock</div>
+                            <div class="key" data-code="KeyA">A</div>
+                            <div class="key" data-code="KeyS">S</div>
+                            <div class="key" data-code="KeyD">D</div>
+                            <div class="key" data-code="KeyF">F</div>
+                            <div class="key" data-code="KeyG">G</div>
+                            <div class="key" data-code="KeyH">H</div>
+                            <div class="key" data-code="KeyJ">J</div>
+                            <div class="key" data-code="KeyK">K</div>
+                            <div class="key" data-code="KeyL">L</div>
+                            <div class="key" data-code="Semicolon">; :</div>
+                            <div class="key" data-code="Quote">' "</div>
+                            <div class="key key-enter" data-code="Enter">Enter</div>
+                        </div>
+                        <!-- ROW 5 -->
+                        <div class="keyboard-row">
+                            <div class="key key-lshift" data-code="ShiftLeft">Shift</div>
+                            <div class="key" data-code="KeyZ">Z</div>
+                            <div class="key" data-code="KeyX">X</div>
+                            <div class="key" data-code="KeyC">C</div>
+                            <div class="key" data-code="KeyV">V</div>
+                            <div class="key" data-code="KeyB">B</div>
+                            <div class="key" data-code="KeyN">N</div>
+                            <div class="key" data-code="KeyM">M</div>
+                            <div class="key" data-code="Comma">, &lt;</div>
+                            <div class="key" data-code="Period">. &gt;</div>
+                            <div class="key" data-code="Slash">/ ?</div>
+                            <div class="key key-rshift" data-code="ShiftRight">Shift</div>
+                        </div>
+                        <!-- ROW 6 -->
+                        <div class="keyboard-row">
+                            <div class="key key-ctrl" data-code="ControlLeft">Ctrl</div>
+                            <div class="key key-fn" data-code="Fn">Fn</div>
+                            <div class="key key-win" data-code="MetaLeft">Win</div>
+                            <div class="key key-alt" data-code="AltLeft">Alt</div>
+                            <div class="key key-space" data-code="Space">Space</div>
+                            <div class="key key-alt" data-code="AltRight">Alt</div>
+                            <div class="key key-ctrl" data-code="ControlRight">Ctrl</div>
+                            <div class="key" data-code="ArrowLeft">◀</div>
+                            <div class="key-double">
+                                <div class="key key-half" data-code="ArrowUp">▲</div>
+                                <div class="key key-half" data-code="ArrowDown">▼</div>
+                            </div>
+                            <div class="key" data-code="ArrowRight">▶</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="test-completion-action card">
+                    <div class="action-info">
+                        <h3>Verifikasi Keyboard Selesai?</h3>
+                        <p>Jika semua tombol menyala hijau (atau tombol penting yang ada di laptop Anda berfungsi), tandai pengujian ini selesai.</p>
+                    </div>
+                    <button class="btn btn-success" data-action-confirm="keyboard">
+                        <i data-lucide="check"></i> Tandai Selesai & Berfungsi
+                    </button>
+                </div>
+            </section>
+
+            <!-- Screen Tester Page -->
+            <section id="screen" class="page-section">
+                <div class="section-header">
+                    <h2>Pengujian Layar (Dead Pixel & Contrast)</h2>
+                    <p>Uji layar dari dead pixel, screen bleeding (kebocoran cahaya), dan ketajaman kontras warna.</p>
+                </div>
+
+                <div class="screen-tester-cards">
+                    <!-- Card 1: Dead Pixel -->
+                    <div class="card screen-card">
+                        <div class="screen-card-icon"><i data-lucide="scan-eye"></i></div>
+                        <h3>Dead Pixel & Bleeding</h3>
+                        <p>Mengubah layar menjadi satu warna penuh secara bergantian (Hitam, Putih, Merah, Hijau, Biru). Periksa apakah ada titik warna yang salah (mati/stuck) atau kebocoran cahaya di pinggiran layar.</p>
+                        <button id="start-deadpixel-btn" class="btn btn-primary">
+                            <i data-lucide="maximize"></i> Mulai Fullscreen Test
+                        </button>
+                    </div>
+
+                    <!-- Card 2: Contrast & Grid -->
+                    <div class="card screen-card">
+                        <div class="screen-card-icon"><i data-lucide="grid"></i></div>
+                        <h3>Kontras & Ketajaman</h3>
+                        <p>Menguji kontras warna (grayscale gradient) dan ketajaman gambar menggunakan grid garis presisi. Memastikan panel LCD memproduksi warna gradasi abu-abu dengan baik.</p>
+                        <button id="start-contrast-btn" class="btn btn-outline">
+                            <i data-lucide="eye"></i> Mulai Uji Kontras & Grid
+                        </button>
+                    </div>
+                </div>
+
+                <div class="test-completion-action card">
+                    <div class="action-info">
+                        <h3>Verifikasi Layar Selesai?</h3>
+                        <p>Tandai pengujian selesai jika layar bersih dari dead pixel, tidak ada backlight bleeding parah, dan gradasi terlihat jelas.</p>
+                    </div>
+                    <button class="btn btn-success" data-action-confirm="screen">
+                        <i data-lucide="check"></i> Tandai Selesai & Berfungsi
+                    </button>
+                </div>
+            </section>
+
+            <!-- Audio & Mic Tester Page -->
+            <section id="audio-mic" class="page-section">
+                <div class="section-header">
+                    <h2>Pengujian Speaker & Microphone</h2>
+                    <p>Uji kemampuan sound card, speaker kiri/kanan, dan sensitivitas mic laptop bekas.</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Speaker Card -->
+                    <div class="card audio-card">
+                        <div class="card-header">
+                            <i data-lucide="volume-2"></i>
+                            <h3>Uji Speaker (Kiri / Kanan)</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="desc-text">Gunakan headphone atau speaker laptop. Uji apakah suara terdengar jelas secara terpisah di sisi kiri dan kanan.</p>
+                            <div class="speaker-btns-grid">
+                                <button id="play-left-btn" class="btn btn-outline-cyan">
+                                    <i data-lucide="volume-1"></i> Speaker Kiri
+                                </button>
+                                <button id="play-right-btn" class="btn btn-outline-purple">
+                                    <i data-lucide="volume-1"></i> Speaker Kanan
+                                </button>
+                                <button id="play-stereo-btn" class="btn btn-primary">
+                                    <i data-lucide="volume-2"></i> Keduanya (Stereo)
+                                </button>
+                            </div>
+                            <div class="frequency-sweep-area">
+                                <h4>Tes Frekuensi Audio (Sweep 100Hz - 10kHz)</h4>
+                                <div class="audio-controls-row">
+                                    <button id="sweep-btn" class="btn btn-outline">Mulai Sweep</button>
+                                    <span id="sweep-freq-display" class="freq-value">0 Hz</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mic Card -->
+                    <div class="card mic-card">
+                        <div class="card-header">
+                            <i data-lucide="mic"></i>
+                            <h3>Uji Microphone</h3>
+                        </div>
+                        <div class="card-body mic-body">
+                            <p class="desc-text">Berikan izin akses microphone. Buat suara (berbicara atau tepuk tangan) untuk melihat grafik sensitivitas mic.</p>
+                            
+                            <button id="start-mic-btn" class="btn btn-outline-cyan">
+                                <i data-lucide="mic"></i> Aktifkan Microphone
+                            </button>
+
+                            <div class="visualizer-container">
+                                <canvas id="mic-visualizer"></canvas>
+                                <div id="mic-status-text" class="mic-status-idle">Mic Belum Aktif</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Combined verification for Audio/Mic -->
+                <div class="test-completion-action card flex-wrap gap-3">
+                    <div class="action-info">
+                        <h3>Verifikasi Audio & Mic Selesai?</h3>
+                        <p>Pastikan speaker mengeluarkan suara tanpa pecah/kresek dan mikrofon merespons suara Anda.</p>
+                    </div>
+                    <div class="action-btns">
+                        <button class="btn btn-success" data-action-confirm="audio">
+                            <i data-lucide="check"></i> Speaker Ok
+                        </button>
+                        <button class="btn btn-success" data-action-confirm="mic">
+                            <i data-lucide="check"></i> Mic Ok
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Webcam Tester Page -->
+            <section id="camera" class="page-section">
+                <div class="section-header">
+                    <h2>Pengujian Kamera / Webcam</h2>
+                    <p>Uji sensor webcam, kejernihan lensa, dan deteksi resolusi video laptop bekas.</p>
+                </div>
+
+                <div class="webcam-tester card">
+                    <div class="webcam-controls-panel">
+                        <button id="start-cam-btn" class="btn btn-primary">
+                            <i data-lucide="video"></i> Hidupkan Webcam
+                        </button>
+                        <button id="capture-photo-btn" class="btn btn-outline" disabled>
+                            <i data-lucide="camera"></i> Ambil Foto
+                        </button>
+                        <div class="cam-stats">
+                            <span id="cam-resolution">Resolusi: -</span>
+                            <span id="cam-fps">FPS: -</span>
+                        </div>
+                    </div>
+
+                    <div class="webcam-view-grid">
+                        <div class="video-container shadow-inner">
+                            <video id="webcam-stream" autoplay playsinline muted></video>
+                            <div class="video-placeholder">
+                                <i data-lucide="video-off"></i>
+                                <span>Kamera Nonaktif</span>
+                            </div>
+                        </div>
+                        
+                        <div class="photo-container shadow-inner">
+                            <canvas id="photo-canvas" class="hidden"></canvas>
+                            <div class="photo-placeholder">
+                                <i data-lucide="image"></i>
+                                <span>Hasil Foto Terkini</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="test-completion-action card">
+                    <div class="action-info">
+                        <h3>Verifikasi Webcam Selesai?</h3>
+                        <p>Tandai pengujian selesai jika feed kamera menyala normal, warna wajar, dan resolusi tidak buram.</p>
+                    </div>
+                    <button class="btn btn-success" data-action-confirm="camera">
+                        <i data-lucide="check"></i> Tandai Selesai & Berfungsi
+                    </button>
+                </div>
+            </section>
+
+            <!-- Performance / Stress Tester Page -->
+            <section id="performance" class="page-section">
+                <div class="section-header">
+                    <h2>Uji Performa & Stabilitas (Stress Test)</h2>
+                    <p>Menguji laptop di bawah beban kerja berat untuk menguji efisiensi pendinginan dan kestabilan daya.</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- CPU Stress Test Card -->
+                    <div class="card stress-card">
+                        <div class="card-header">
+                            <i data-lucide="activity"></i>
+                            <h3>CPU Stress Tester</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="desc-text">Menjalankan kalkulasi matematika berat secara berulang untuk memicu penggunaan CPU hingga 100%. Jalankan selama 5-15 detik untuk memantau jika kipas menyala keras atau laptop tiba-tiba mati/lag parah.</p>
+                            
+                            <div class="stress-controls">
+                                <div class="stress-params">
+                                    <label for="stress-cores">Gunakan Thread:</label>
+                                    <select id="stress-cores">
+                                        <option value="1">1 Core / Thread</option>
+                                        <option value="2">2 Cores / Threads</option>
+                                        <option value="4" selected>4 Cores / Threads</option>
+                                        <option value="8">8 Cores / Threads</option>
+                                    </select>
+                                </div>
+                                <div class="stress-timer">
+                                    <label for="stress-duration">Durasi:</label>
+                                    <select id="stress-duration">
+                                        <option value="5">5 Detik</option>
+                                        <option value="15">15 Detik</option>
+                                        <option value="30">30 Detik</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="stress-action-row">
+                                <button id="start-stress-btn" class="btn btn-danger">
+                                    <i data-lucide="flame"></i> Mulai Stress Test
+                                </button>
+                                <div id="stress-status" class="stress-status-idle">
+                                    Status: Idle
+                                </div>
+                            </div>
+
+                            <div class="progress-bar-container mt-3">
+                                <div id="stress-progress-bar" class="progress-bar bg-danger" style="width: 0%"></div>
+                            </div>
+
+                            <div class="cpu-score-box">
+                                <span>Hasil Kalkulasi:</span>
+                                <strong id="cpu-ops-score">0 ops/detik</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GPU FPS Benchmark Card -->
+                    <div class="card gpu-card">
+                        <div class="card-header">
+                            <i data-lucide="zap"></i>
+                            <h3>GPU Visual FPS Test</h3>
+                        </div>
+                        <div class="card-body gpu-body">
+                            <p class="desc-text">Merender simulasi partikel 3D interaktif pada Canvas 2D/WebGL untuk memantau kelancaran frame rate laptop Anda.</p>
+                            
+                            <div class="gpu-controls">
+                                <button id="toggle-gpu-btn" class="btn btn-outline">
+                                    <i data-lucide="play"></i> Mulai Benchmark GPU
+                                </button>
+                                <span class="fps-display">FPS: <strong id="gpu-fps-count">0</strong></span>
+                            </div>
+
+                            <div class="gpu-canvas-container">
+                                <canvas id="gpu-benchmark-canvas"></canvas>
+                                <div class="canvas-overlay-text">Uji Grafik Canvas</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Windows Battery Report Instruction Box -->
+                <div class="card info-box-alert">
+                    <div class="card-header">
+                        <i data-lucide="info" class="color-cyan"></i>
+                        <h3>Cara Cek Kesehatan Baterai (Wear Level) Asli</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="os-guide">
+                            <h4>Di Windows (Battery Report):</h4>
+                            <ol>
+                                <li>Klik kanan menu Start &rarr; pilih <strong>Terminal (Admin)</strong> atau <strong>PowerShell (Admin)</strong>.</li>
+                                <li>Ketikkan perintah: <code>powercfg /batteryreport</code> lalu tekan Enter.</li>
+                                <li>Buka file HTML hasil report tersebut di Browser Anda. Cari bagian <strong>Design Capacity</strong> (kapasitas pabrik) dan <strong>Full Charge Capacity</strong> (kapasitas saat ini). Rumus Wear level: <code>(Full Charge / Design) x 100%</code>.</li>
+                            </ol>
+                            <h4 class="mt-3">Di macOS:</h4>
+                            <ol>
+                                <li>Klik logo Apple &rarr; <strong>About This Mac</strong> &rarr; <strong>System Report</strong>.</li>
+                                <li>Pilih menu <strong>Power</strong> di kolom kiri.</li>
+                                <li>Lihat detail <strong>Condition</strong> (Normal/Service) dan <strong>Maximum Capacity</strong>.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="test-completion-action card">
+                    <div class="action-info">
+                        <h3>Verifikasi Performa Selesai?</h3>
+                        <p>Tandai selesai jika stress test berjalan lancar tanpa mati mendadak, dan grafik GPU terasa mulus.</p>
+                    </div>
+                    <button class="btn btn-success" data-action-confirm="performance">
+                        <i data-lucide="check"></i> Tandai Selesai & Stabil
+                    </button>
+                </div>
+            </section>
+
+            <!-- Physical Checklist Page -->
+            <section id="checklist" class="page-section">
+                <div class="section-header">
+                    <h2>Penyimpanan, Koneksi & Port USB</h2>
+                    <p>Uji storage laptop, jaringan internet, koneksi Bluetooth, scan port USB (WebUSB), dan verifikasi kelayakan hardware secara langsung.</p>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- Storage & RAM Specs Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <i data-lucide="hard-drive"></i>
+                            <h3>Penyimpanan (Storage) & RAM</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="info-item">
+                                <span class="info-label">Estimasi Kuota Disk Browser:</span>
+                                <span id="browser-disk-quota" class="info-value font-mono">Mendeteksi...</span>
+                            </div>
+                            <p class="desc-text mt-3">Browser memiliki sandboxing sehingga tidak bisa membaca kapasitas total disk sistem secara langsung. Jalankan perintah PowerShell berikut di Windows untuk menampilkan info kapasitas & tipe disk (SSD/HDD):</p>
+                            <div class="code-box-container">
+                                <code id="cmd-storage-code">Get-PhysicalDisk | Select-Object Model, MediaType, @{Name='Size (GB)';Expression={[Math]::Round($_.Size/1GB, 2)}}</code>
+                                <button class="btn btn-sm btn-outline copy-cmd-btn" data-target-code="cmd-storage-code">
+                                    <i data-lucide="copy"></i> Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Network & Bluetooth Info Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <i data-lucide="wifi"></i>
+                            <h3>Koneksi Nirkabel (Wi-Fi & Bluetooth)</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="info-item">
+                                <span class="info-label">Bluetooth Hardware:</span>
+                                <span id="bluetooth-hardware-status" class="info-value">Mendeteksi...</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">Koneksi Internet:</span>
+                                <span id="net-downlink" class="info-value">Mendeteksi...</span>
+                            </div>
+                            
+                            <p class="desc-text mt-3">Untuk mengecek secara mendalam nama Wi-Fi (SSID) yang tersambung, jalankan perintah PowerShell ini:</p>
+                            <div class="code-box-container mb-3">
+                                <code id="cmd-wifi-code">netsh wlan show interfaces</code>
+                                <button class="btn btn-sm btn-outline copy-cmd-btn" data-target-code="cmd-wifi-code">
+                                    <i data-lucide="copy"></i> Copy
+                                </button>
+                            </div>
+
+                            <p class="desc-text">Untuk melihat detail tipe adapter Bluetooth yang aktif:</p>
+                            <div class="code-box-container">
+                                <code id="cmd-bt-code">Get-PnpDevice -Class Bluetooth -Status OK | Select-Object FriendlyName</code>
+                                <button class="btn btn-sm btn-outline copy-cmd-btn" data-target-code="cmd-bt-code">
+                                    <i data-lucide="copy"></i> Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <!-- WebUSB Scanner Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <i data-lucide="usb"></i>
+                            <h3>Deteksi Port USB Aktif (WebUSB API)</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="desc-text">Colokkan Flashdisk, Mouse USB, atau keyboard USB. Kemudian klik tombol di bawah untuk mendeteksi nama device yang tersambung pada port laptop Anda.</p>
+                            
+                            <button id="scan-usb-btn" class="btn btn-primary mb-3">
+                                <i data-lucide="search"></i> Pindai Port USB (Pilih Device)
+                            </button>
+
+                            <div class="usb-list-container">
+                                <h4>Device USB Terdeteksi:</h4>
+                                <ul id="usb-device-list" class="usb-device-ul">
+                                    <li class="usb-empty-li">Tidak ada device USB terhubung yang terpilih.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Checklist Card -->
+                    <div class="card checklist-card">
+                        <div class="card-header">
+                            <i data-lucide="check-square"></i>
+                            <h3>Checklist Kelayakan Hardware</h3>
+                        </div>
+                        <div class="checklist-items">
+                            <label class="checklist-item">
+                                <input type="checkbox" class="chk-item" id="chk-usb">
+                                <span class="chk-label">Semua port USB mendeteksi Flashdisk / Mouse (WebUSB Ok)</span>
+                            </label>
+                            <label class="checklist-item">
+                                <input type="checkbox" class="chk-item" id="chk-hdmi">
+                                <span class="chk-label">Port HDMI / DisplayPort berfungsi ke monitor luar</span>
+                            </label>
+                            <label class="checklist-item">
+                                <input type="checkbox" class="chk-item" id="chk-audiojack">
+                                <span class="chk-label">Audio Jack 3.5mm mengeluarkan suara bersih</span>
+                            </label>
+                            <label class="checklist-item">
+                                <input type="checkbox" class="chk-item" id="chk-charger">
+                                <span class="chk-label">Port Charger kokoh dan mengisi daya dengan stabil</span>
+                            </label>
+                            <label class="checklist-item">
+                                <input type="checkbox" class="chk-item" id="chk-wifi">
+                                <span class="chk-label">Wi-Fi dapat mendeteksi SSID terdekat dan terhubung internet</span>
+                            </label>
+                            <label class="checklist-item">
+                                <input type="checkbox" class="chk-item" id="chk-bluetooth">
+                                <span class="chk-label">Bluetooth aktif dan terdeteksi oleh device lain / headset</span>
+                            </label>
+                            <label class="checklist-item">
+                                <input type="checkbox" class="chk-item" id="chk-ram">
+                                <span class="chk-label">Kapasitas RAM di Task Manager sesuai dengan deskripsi</span>
+                            </label>
+                            <label class="checklist-item">
+                                <input type="checkbox" class="chk-item" id="chk-storage">
+                                <span class="chk-label">SSD/HDD sehat (Sentinel / CrystalDiskInfo 100% sehat)</span>
+                            </label>
+                            <label class="checklist-item">
+                                <input type="checkbox" class="chk-item" id="chk-fan">
+                                <span class="chk-label">Kipas pendingin berputar normal (tidak bunyi kasar/gesekan)</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="test-completion-action card">
+                    <div class="action-info">
+                        <h3>Tandai Pemeriksaan Selesai?</h3>
+                        <p>Tandai selesai jika status storage, wifi, dan port USB telah Anda verifikasi dengan benar.</p>
+                    </div>
+                    <button class="btn btn-success" data-action-confirm="checklist">
+                        <i data-lucide="check"></i> Tandai Selesai & Terverifikasi
+                    </button>
+                </div>
+            </section>
+
+            <!-- Final Report Page -->
+            <section id="report" class="page-section">
+                <div class="section-header">
+                    <h2>Laporan Hasil Pengujian Laptop</h2>
+                    <p>Halaman ini menampilkan rangkuman lengkap dari pengujian software dan hardware laptop bekas Anda.</p>
+                </div>
+
+                <div id="report-print-area" class="report-container card">
+                    <div class="report-header-print">
+                        <i data-lucide="shield-check" class="report-print-logo"></i>
+                        <div>
+                            <h2>LAPORAN KELAYAKAN LAPTOP BEKAS</h2>
+                            <p>Dibuat secara otomatis oleh CekPC Hardware Diagnostics</p>
+                        </div>
+                    </div>
+
+                    <div class="report-meta-grid">
+                        <div class="meta-box">
+                            <strong>Tanggal Uji:</strong>
+                            <span id="report-date">-</span>
+                        </div>
+                        <div class="meta-box">
+                            <strong>Nama Penguji:</strong>
+                            <input type="text" id="report-tester-name" placeholder="Ketik nama Anda di sini..." class="report-input">
+                        </div>
+                        <div class="meta-box">
+                            <strong>Tipe Laptop:</strong>
+                            <input type="text" id="report-laptop-model" placeholder="Ketik Merk/Model Laptop..." class="report-input">
+                        </div>
+                    </div>
+
+                    <div class="report-tables">
+                        <h3>1. Hasil Pengujian Sistem & Hardware</h3>
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>Modul Pengujian</th>
+                                    <th>Kategori</th>
+                                    <th>Hasil Diagnostik</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Keyboard</strong></td>
+                                    <td>Input Keys</td>
+                                    <td><span id="rep-status-keyboard" class="rep-badge badge-pending">Belum Diuji</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Screen Test</strong></td>
+                                    <td>LCD Display</td>
+                                    <td><span id="rep-status-screen" class="rep-badge badge-pending">Belum Diuji</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Speaker</strong></td>
+                                    <td>Audio Output</td>
+                                    <td><span id="rep-status-audio" class="rep-badge badge-pending">Belum Diuji</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Microphone</strong></td>
+                                    <td>Audio Input</td>
+                                    <td><span id="rep-status-mic" class="rep-badge badge-pending">Belum Diuji</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Webcam</strong></td>
+                                    <td>Kamera Lensa</td>
+                                    <td><span id="rep-status-camera" class="rep-badge badge-pending">Belum Diuji</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>CPU & GPU</strong></td>
+                                    <td>Stress Test Performa</td>
+                                    <td><span id="rep-status-performance" class="rep-badge badge-pending">Belum Diuji</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h3 class="mt-4">2. Rangkuman Pengecekan Fisik & Ports</h3>
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>Pemeriksaan Manual</th>
+                                    <th>Status Kelayakan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Semua Port I/O (USB, HDMI, Audio Jack)</td>
+                                    <td><span id="rep-phys-ports" class="rep-badge badge-pending">Belum Cek</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Konektivitas Nirkabel (Wi-Fi & Bluetooth)</td>
+                                    <td><span id="rep-phys-wireless" class="rep-badge badge-pending">Belum Cek</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Kesehatan Storage & Memori RAM</td>
+                                    <td><span id="rep-phys-storage" class="rep-badge badge-pending">Belum Cek</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="report-notes-area">
+                        <h3>3. Catatan Tambahan Penguji</h3>
+                        <textarea id="report-notes" rows="3" placeholder="Masukkan catatan kondisi fisik lainnya (misal: baterai agak bocor, lecet halus di tutup atas, dll.)" class="report-textarea"></textarea>
+                    </div>
+
+                    <div class="report-signature-row">
+                        <div class="sig-col">
+                            <p>Mengetahui,</p>
+                            <br><br>
+                            <p class="sig-line">( Penjual / Saksi )</p>
+                        </div>
+                        <div class="sig-col">
+                            <p>Penguji Laptop,</p>
+                            <br><br>
+                            <p class="sig-line" id="report-sig-tester">( ____________________ )</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-action-buttons">
+                    <button id="print-report-btn" class="btn btn-primary btn-lg">
+                        <i data-lucide="printer"></i> Cetak Laporan / Simpan PDF
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Dead Pixel Fullscreen Overlay -->
+    <div id="deadpixel-overlay" class="fullscreen-overlay hidden">
+        <div class="overlay-toast">
+            <p>Klik layar untuk ganti warna. Tekan <strong>Esc</strong> untuk keluar.</p>
+        </div>
+    </div>
+
+    <!-- Contrast Fullscreen Overlay -->
+    <div id="contrast-overlay" class="fullscreen-overlay hidden">
+        <div class="overlay-toast">
+            <p>Klik layar untuk ganti pola grid/kontras. Tekan <strong>Esc</strong> untuk keluar.</p>
+        </div>
+        <div id="contrast-display-container"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
